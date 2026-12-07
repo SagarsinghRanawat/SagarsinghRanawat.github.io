@@ -1,0 +1,137 @@
+---
+// The resume as a web page. It is also the source of /resume.pdf:
+// scripts/resume-pdf.mjs prints this page with the @media print rules below,
+// which turn it into a plain, single-column, ATS-friendly document.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Email from '../components/Email.astro';
+import { site } from '../site.config';
+import { title, location, summary, skills, groups, experience, education } from '../data/resume';
+
+const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<Base title="Resume" active="resume" description={`Resume of ${site.name}: ${title}. ${location}.`}>
+  <div class="wrap page">
+    <div class="toolbar no-print">
+      <p class="label">Resume <span aria-hidden="true">/</span> Updated {new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
+      <a class="btn primary" href="/resume.pdf" download="Sagarsingh-Ranawat-Resume.pdf"><Icon name="download" /> Download PDF</a>
+    </div>
+
+    <article class="card doc">
+      <header class="doc-head">
+        <h1>{site.name}</h1>
+        <p class="title">{title}</p>
+        <p class="contact">
+          <span>{location}</span>
+          <span class="sep" aria-hidden="true">|</span>
+          <Email />
+          <span class="sep" aria-hidden="true">|</span>
+          <a href={site.linkedin}>{host(site.linkedin)}</a>
+          <span class="sep" aria-hidden="true">|</span>
+          <a href={site.url}>{host(site.url)}</a>
+        </p>
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <p>{summary}</p>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {skills.map((s) => (
+            <div class="skill-row" data-g={s.group}>
+              <dt>{groups[s.group]}:</dt>{' '}
+              <dd>{s.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section>
+        <h2>Work Experience</h2>
+        {experience.map((job) => (
+          <div class="job" data-g={job.group}>
+            <div class="job-head">
+              <h3>{job.role}, {job.company}, {job.place}</h3>
+              <p class="dates">{job.start} – {job.end}</p>
+            </div>
+            <ul>
+              {job.bullets.map((b) => (
+                <li>{b.lead && <strong>{b.lead}: </strong>}{b.text}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        {education.map((e) => (
+          <div class="job-head">
+            <h3>{e.degree}, {e.school}</h3>
+            <p class="dates">{e.start} – {e.end}</p>
+          </div>
+        ))}
+      </section>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 32px; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .doc { padding: clamp(20px, 5vw, 48px); }
+  .doc-head { border-bottom: 2px solid var(--edge); padding-bottom: 16px; }
+  h1 { font-size: clamp(28px, 5vw, 38px); font-weight: 800; }
+  .title { margin-top: 6px; font-weight: 600; }
+  .contact { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--muted); }
+  .sep { color: var(--line); }
+
+  section { margin-top: 26px; }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  h3 { font-family: var(--font-sans); font-size: 16px; font-weight: 700; }
+  .skills { margin: 0; display: grid; gap: 8px; }
+  .skill-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding-left: 10px; border-left: 3px solid var(--gs); }
+  dt { font-weight: 600; font-family: var(--font-mono); font-size: 14px; color: var(--gt); }
+  dd { margin: 0; }
+  .job { margin-top: 18px; padding-left: 12px; border-left: 3px solid var(--gs); }
+  .job:first-of-type { margin-top: 0; }
+  .job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .dates { font-family: var(--font-mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+  ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+
+  @media (max-width: 560px) {
+    .skill-row { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  /* ---------- ATS-friendly print / PDF ---------- */
+  @media print {
+    @page { size: A4; margin: 11mm 14mm; }
+    :global(body) { background: #fff !important; color: #000 !important; font-family: Arial, Helvetica, sans-serif !important; font-size: 10pt; line-height: 1.33; }
+    :global(.no-print) { display: none !important; }
+    .page { padding: 0; max-width: none; }
+    .doc { border: 0; padding: 0; background: #fff; border-radius: 0; }
+    .doc, .doc :global(*) { color: #000 !important; font-family: Arial, Helvetica, sans-serif !important; }
+    .doc :global(a) { text-decoration: none; }    .doc-head { border-bottom: 1.5pt solid #000; padding-bottom: 8pt; }
+    h1 { font-size: 20pt; }
+    .title { font-size: 11.5pt; margin-top: 2pt; }
+    .contact { font-size: 9.5pt; margin-top: 4pt; gap: 0 6pt; }
+    .sep { color: #000 !important; }
+    section { margin-top: 10pt; }
+    h2 { font-size: 11pt; letter-spacing: 0.04em; border-bottom: 0.75pt solid #000; padding-bottom: 2pt; margin-bottom: 6pt; }
+    h3 { font-size: 10.5pt; }
+    .dates { font-size: 9.5pt; }
+    .skills { gap: 2pt; }
+    .skill-row { display: block; border: 0; padding: 0; }
+    dt { display: inline; font-size: 10.5pt; }
+    dd { display: inline; }
+    .job { border: 0; padding: 0; margin-top: 9pt; break-inside: avoid-page; }
+    ul { margin-top: 3pt; gap: 2pt; padding-left: 14pt; }
+    li { break-inside: avoid; }
+  }
+</style>

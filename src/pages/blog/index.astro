@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base title="Blog" active="blog" description="Notes on Java, event-driven systems and backend engineering.">
+  <div class="wrap page">
+    <p class="label">Blog</p>
+    <h1>Notes on backend engineering</h1>
+    {posts.length === 0 ? (
+      <p class="empty">The first post is on its way.</p>
+    ) : (
+      <ul class="list">
+        {posts.map((p) => (
+          <li class="card item">
+            <a href={`/blog/${p.id}/`}>
+              <span class="label">{fmt(p.data.date)}</span>
+              <h2>{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              {p.data.tags.length > 0 && (
+                <span class="tags">{p.data.tags.map((t) => <span class="chip">{t}</span>)}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 48px; }
+  h1 { font-size: clamp(26px, 4vw, 36px); margin-top: 8px; }
+  .empty { margin-top: 20px; color: var(--muted); }
+  .list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .item a { display: block; padding: 20px; text-decoration: none; }
+  .item:hover { border-color: var(--edge); }
+  h2 { font-size: 19px; margin-top: 6px; }
+  .item p { color: var(--muted); margin-top: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+</style>

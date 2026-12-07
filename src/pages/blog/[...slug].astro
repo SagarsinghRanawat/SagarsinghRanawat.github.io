@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={post.data.title} description={post.data.description} active="blog">
+  <article class="wrap post">
+    <a class="label back" href="/blog/">← All posts</a>
+    <h1>{post.data.title}</h1>
+    <p class="label">{date}</p>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 760px; padding-top: 40px; }
+  .back { text-decoration: none; }
+  h1 { font-size: clamp(26px, 4.5vw, 38px); margin: 14px 0 8px; }
+  .prose { margin-top: 28px; font-size: 17px; line-height: 1.75; }
+  .prose :global(h2) { font-size: 22px; margin: 36px 0 12px; }
+  .prose :global(h3) { font-size: 18px; margin: 28px 0 10px; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 16px; }
+  .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 2px 5px; border-radius: 4px; }
+  .prose :global(pre) { padding: 16px; border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; font-size: 14px; }
+  .prose :global(pre code) { background: none; padding: 0; }
+  .prose :global(img), .prose :global(svg) { max-width: 100%; height: auto; }
+  .prose :global(blockquote) { margin: 0 0 16px; padding: 12px 16px; border-left: 4px solid var(--c-data-s); background: var(--c-data); color: var(--c-data-t); border-radius: 0 8px 8px 0; }
+</style>
