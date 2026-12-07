@@ -116,18 +116,17 @@ const personLd = {
   .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-mono); font-weight: 700; }
   .mark {
     display: grid; place-items: center; width: 30px; height: 30px; font-size: 12px;
-    border: 1.5px solid var(--edge); border-radius: 8px; background: var(--c-fw); color: var(--c-fw-t);
-    box-shadow: 2px 2px 0 var(--edge);
+    border: 1px solid var(--c-fw-s); border-radius: 999px; background: var(--c-fw); color: var(--c-fw-t);
   }
   nav { display: flex; gap: 4px; margin-left: auto; }
   .tab {
     font-family: var(--font-mono); font-size: 14px; text-decoration: none; color: var(--muted);
-    padding: 6px 12px; border-radius: 8px; border: 1.5px solid transparent;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid transparent;
   }
   .tab:hover { color: var(--ink); }
-  .tab.on { color: var(--c-fw-t); background: var(--c-fw); border-color: var(--edge); box-shadow: 2px 2px 0 var(--edge); }
+  .tab.on { color: var(--c-fw-t); background: var(--c-fw); border-color: var(--c-fw-s); }
   .theme-btn {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
   }
   .theme-btn :global(svg) { width: 17px; height: 17px; }
@@ -153,6 +152,7 @@ const personLd = {
 
   @media print {
     .site-header, .site-footer { display: none !important; }
+    :global(body::before) { display: none !important; }
     body { background: #fff !important; }
   }
 </style>

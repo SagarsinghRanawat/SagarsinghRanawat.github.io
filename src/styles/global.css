@@ -7,7 +7,7 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --bg: #f3eee4;
-  --grid: rgba(70, 58, 38, 0.07);
+  --dot: rgba(70, 58, 38, 0.24);
   --surface: #fbf8f1;
   --surface-2: #f6f1e7;
   --ink: #24211c;
@@ -28,7 +28,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #1c1a17; --grid: rgba(255, 240, 210, 0.045); --surface: #24221e; --surface-2: #2a2723;
+    --bg: #1c1a17; --dot: rgba(255, 240, 210, 0.16); --surface: #24221e; --surface-2: #2a2723;
     --ink: #ede6d9; --muted: #a59d8f; --line: #3d3933; --edge: #5a544a; --shadow: 3px 3px 0 #0f0e0c;
     --accent: #a9cf8c;
     --c-lang: #4a3626; --c-lang-s: #a5774d; --c-lang-t: #f3cfa9;
@@ -39,7 +39,7 @@
   }
 }
 :root[data-theme='dark'] {
-  --bg: #1c1a17; --grid: rgba(255, 240, 210, 0.045); --surface: #24221e; --surface-2: #2a2723;
+  --bg: #1c1a17; --dot: rgba(255, 240, 210, 0.16); --surface: #24221e; --surface-2: #2a2723;
   --ink: #ede6d9; --muted: #a59d8f; --line: #3d3933; --edge: #5a544a; --shadow: 3px 3px 0 #0f0e0c;
   --accent: #a9cf8c;
   --c-lang: #4a3626; --c-lang-s: #a5774d; --c-lang-t: #f3cfa9;
@@ -48,6 +48,9 @@
   --c-ops:  #2c3a4d; --c-ops-s:  #6f92bd; --c-ops-t:  #c9dcf3;
   color-scheme: dark;
 }
+
+/* Body copy: 85% of the heading colour, for long descriptions. */
+:root { --text-2: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -59,10 +62,20 @@ body {
   line-height: 1.6;
   color: var(--ink);
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 28px 28px;
+}
+/* Dot grid in the page margins only: it fades out before the 980px content
+   column, so no text ever sits on it. On narrow screens it disappears. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+  --fade: linear-gradient(90deg, #000 0, transparent calc(50% - 500px), transparent calc(50% + 500px), #000 100%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 h1, h2, h3 { font-family: var(--font-mono); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 p { margin: 0; }
@@ -113,19 +126,18 @@ a:hover { text-decoration-color: currentColor; }
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1.5px solid var(--edge);
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  box-shadow: var(--shadow);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   cursor: pointer;
 }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--edge); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
-.btn.primary { background: var(--c-fw); color: var(--c-fw-t); }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--c-fw); border-color: var(--c-fw-s); color: var(--c-fw-t); }
+.btn.primary:hover { background: color-mix(in srgb, var(--c-fw) 82%, var(--c-fw-s)); border-color: var(--c-fw-t); }
 .btn svg { width: 16px; height: 16px; flex: none; }
 
 .section { padding: 40px 0; }

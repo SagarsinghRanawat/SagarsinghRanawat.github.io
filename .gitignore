@@ -3,4 +3,5 @@ dist/
 .astro/
 .env
 .claude/
+design-samples/
 .DS_Store
