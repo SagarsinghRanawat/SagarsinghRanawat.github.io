@@ -161,7 +161,7 @@ Live reference: `design-samples/buttons.html` (local only, not deployed).
 
 ### Writing a post
 
-1. Copy `src/content/blog/example-post.mdx` to `src/content/blog/<url-slug>.mdx`.
+1. Copy the template `src/content/blog/_example-post.mdx` (the leading `_` keeps it off the site) to `src/content/blog/<url-slug>.mdx`.
 2. Fill in the frontmatter:
    ```yaml
    title: "Reliable multi-step pipelines with Redis Streams"

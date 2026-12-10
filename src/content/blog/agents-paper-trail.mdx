@@ -1,6 +1,6 @@
 ---
-title: "My agents were a black box, so I gave them a paper trail"
-description: "What changed when my Claude Code orchestrator started writing the plans, what it cost, and what I'll try next."
+title: "A paper trail for my coding agents, and what it did to my token bill"
+description: "My multi-agent builds were a black box. Making the orchestrator write the plans fixed that. Here's what it saved in tokens, what it cost, and what I'll try next."
 date: 2026-12-10
 tags: ["claude-code", "ai-agents", "typescript", "testing"]
 draft: true
@@ -17,46 +17,52 @@ I started with [Matt Pocock's skills](https://github.com/mattpocock/skills). The
 the spec to tickets, and from tickets to merged code faster than I expected. Two of them, `/grill-me` and `/ask-matt`,
 still shape how I think: this post started as a grilling session.
 
-Then I ran a 15-ticket spec through a multi-agent build, and something felt off. Each ticket went to a fresh
-subagent. It read the code again from scratch, made its own design decisions, and handed the work to a merger
-subagent. At the end I got a branch that passed its checks.
+Then I ran a 15-ticket spec through `/implement-spec`. It works like this. Each ticket says which tickets block it,
+so the skill draws a task graph: tickets with nothing blocking them run in parallel, and the rest wait their turn. The
+orchestrator spawns one subagent per ready ticket and hands it the ticket number.
 
-I couldn't tell you *why* any of it looked the way it did. The feature was a black box to me. That is the ditch every
-multi-agent system falls into: the context is split across agents nobody can see, and the person who owns the code
-only sees the result.
+The interesting part is how context moved between the agents: it mostly didn't. Each subagent started cold. It read
+the ticket and the spec, explored the code from scratch, made its own design decisions and built the feature. Then a
+second fresh subagent merged its branch. The orchestrator only heard "done". The only thing the agents shared was the
+code on the branch. The reasoning stayed inside each agent and vanished with it.
 
 <Flow
-  caption="Before: every agent starts cold, and the reasoning stays in its own context."
+  caption="Before: the orchestrator hands out ticket numbers, and each agent rebuilds the context on its own."
   steps={[
-    { label: 'Ticket', sub: 'on GitHub' },
-    { label: 'Implementer', sub: 'reads the code itself', edge: 'fresh agent' },
-    { label: 'Merger', sub: 'another fresh agent' },
-    { label: 'Branch', sub: 'what I saw' },
+    { label: 'Task graph', sub: 'from the blockers' },
+    { label: 'Subagent per ticket', sub: 'reads ticket, spec, code', edge: 'ticket no.' },
+    { label: 'Merger subagent', sub: 'starts cold too', edge: 'branch' },
+    { label: 'Integration branch', sub: 'what I saw' },
   ]}
 />
 
+At the end I got a branch that passed its checks, and I couldn't tell you *why* any of it looked the way it did. The
+feature was a black box to me. That is the ditch every multi-agent system falls into: the context is split across
+agents nobody can see, and the person who owns the code only sees the result.
+
 ## Giving it a paper trail
 
-So I rewrote the workflow. Now one orchestrator (Opus) holds the context. It reads the spec and the code, and posts a
-**Plan** on each ticket: numbered, test-first steps, naming the files and the exact commands to run.
+So I rewrote the skill. The task graph and the parallel subagents stayed. What changed is where the context lives.
 
-The implementers (Sonnet) follow the Plan and post a **Report**: the commit, each command, pass or fail. The
-orchestrator reviews the diff, merges it and posts a **Close**. When something is wrong, it posts a **Fix round**.
+Now the orchestrator (Opus) reads the spec and the code once, and posts a **Plan** on each ticket: numbered,
+test-first steps, naming the files and the exact commands. The subagent (Sonnet) gets only the link to that Plan. It
+follows the Plan, and if the Plan doesn't fit the code, it stops and says so instead of guessing. It posts a
+**Report** on the ticket: the commit, and each command, pass or fail. The orchestrator reads the diff, merges it
+itself and posts a **Close**. When something is wrong, it posts a **Fix round** to the same subagent.
 
 <Flow
-  caption="After: every decision lands on the ticket, where I can read it."
+  caption="After: the context stays with the orchestrator, and every hand-off is a comment on the ticket."
   steps={[
-    { label: 'Orchestrator', sub: 'posts the Plan' },
-    { label: 'Implementer', sub: 'posts the Report', edge: 'follows it' },
-    { label: 'Orchestrator', sub: 'reviews, posts the Close', edge: 'diff' },
-    { label: 'Reviewers', sub: 'standards + spec' },
+    { label: 'Task graph', sub: 'from the blockers' },
+    { label: 'Orchestrator', sub: 'reads code, posts the Plan' },
+    { label: 'Subagent', sub: 'follows it, posts the Report', edge: 'Plan link' },
+    { label: 'Orchestrator', sub: 'reviews, merges, posts the Close', edge: 'diff' },
   ]}
 />
 
 The second spec, a rewrite of every package to our [coding standards](https://github.com/SagarsinghRanawat/record-and-crawl/issues/20),
 ran this way. For the first time I could open any ticket and follow how it was built, like
 [this Plan](https://github.com/SagarsinghRanawat/record-and-crawl/issues/27#issuecomment-7586687543).
-When an implementer hit something the Plan didn't cover, it stopped and said so instead of guessing.
 
 ## So was it cheaper?
 
