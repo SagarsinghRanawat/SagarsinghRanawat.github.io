@@ -23,7 +23,7 @@ export const site = {
   giscus: {
     repo: 'SagarsinghRanawat/SagarsinghRanawat.github.io',
     repoId: 'R_kgDOWJ9lGQ',
-    category: 'Comments',
-    categoryId: '',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWJ9lGc4DNJRl',
   },
 };

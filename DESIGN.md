@@ -198,7 +198,7 @@ The Blog menu tab appears automatically once one post is published.
 ### Comments
 
 Comments come from [giscus](https://giscus.app): each post gets one GitHub Discussion in this repo, matched by
-its path, in the **Comments** category. Readers sign in with GitHub to comment or react. Settings live in
+its path, in the **Announcements** category (only you and giscus can start threads there). Readers sign in with GitHub to comment or react. Settings live in
 `site.giscus` in `src/site.config.ts`; an empty `categoryId` hides the section.
 
 - giscus draws inside an iframe that can't read the site's tokens, so its colours are copied into
