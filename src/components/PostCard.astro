@@ -1,0 +1,27 @@
+---
+// One post as a card: meta label, title (whole card clickable), description, tags.
+// Used by the blog list and the "Latest writing" section on Home.
+import Tags from './Tags.astro';
+import { readingTime, fmtDate, type Post } from '../lib/posts';
+
+interface Props { post: Post; as?: 'h2' | 'h3' }
+const { post, as: H = 'h2' } = Astro.props;
+---
+<article class="card post-card">
+  <p class="label">
+    <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>{" · "}{readingTime(post.body)}{post.data.draft && ' · draft'}
+  </p>
+  <H class="title"><a href={`/blog/${post.id}/`}>{post.data.title}</a></H>
+  <p class="desc">{post.data.description}</p>
+  <Tags tags={post.data.tags} />
+</article>
+
+<style>
+  .post-card { position: relative; padding: 20px; display: grid; gap: 8px; }
+  .post-card:hover { border-color: var(--ink); }
+  .title { font-size: 19px; }
+  .title a { text-decoration: none; }
+  /* Stretch the title link over the whole card. */
+  .title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .desc { color: var(--text-2); }
+</style>

@@ -8,7 +8,8 @@ Personal portfolio and blog. Astro, deployed to GitHub Pages by `.github/workflo
 |---|---|
 | Resume content (Home, Resume page and PDF all read this) | `src/data/resume.ts` |
 | Name, links, availability badge, GoatCounter code | `src/site.config.ts` |
-| Blog posts | `src/content/blog/*.md` (see `README.md.txt` there). The Blog link appears once a non-draft post exists. |
+| Blog posts | `src/content/blog/*.mdx`: copy `example-post.mdx` to start. Drafts show only in `npm run dev`. The Blog link appears once a non-draft post exists. |
+| Look and feel | `DESIGN.md`: colours, buttons, page and post rules. |
 
 ## Run locally
 

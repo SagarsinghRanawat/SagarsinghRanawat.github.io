@@ -1,0 +1,65 @@
+---
+// Event-flow diagram for posts: boxes joined by arrows, in skill-group colours.
+// Left to right on wide screens, top to bottom on phones. No JavaScript.
+//
+//   <Flow
+//     caption="Each stage reads from one stream and writes to the next."
+//     steps={[
+//       { label: 'Producer', sub: 'Spring Boot', g: 'fw' },
+//       { label: 'orders', sub: 'Redis Stream', g: 'data' },
+//       { label: 'Consumer group', sub: '3 workers', g: 'fw' },
+//     ]}
+//   />
+//
+// g: lang | fw | data | ops (optional, neutral when omitted). `edge` labels the
+// arrow leading INTO that step, e.g. { label: 'DLQ', edge: 'after 3 retries' }.
+import type { Group } from '../data/resume';
+
+interface Step { label: string; sub?: string; g?: Group; edge?: string }
+interface Props { steps: Step[]; caption?: string }
+const { steps, caption } = Astro.props;
+---
+<figure class="flow">
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li class="step">
+        {i > 0 && (
+          <span class="arrow" aria-hidden="true">
+            {s.edge && <span class="edge">{s.edge}</span>}
+            <svg viewBox="0 0 40 12"><path d="M0 6h36M31 1l6 5-6 5" /></svg>
+          </span>
+        )}
+        <span class="box" data-g={s.g}>
+          <strong>{s.label}</strong>
+          {s.sub && <span>{s.sub}</span>}
+        </span>
+      </li>
+    ))}
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .flow { margin: 8px 0 24px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 6px; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .box {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+    min-width: 110px; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .box[data-g] { background: var(--g); border-color: var(--gs); color: var(--gt); }
+  .box strong { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+  .box span { font-size: 12.5px; opacity: 0.85; }
+  .arrow { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
+  .arrow svg { width: 40px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .edge { font-family: var(--font-mono); font-size: 11px; }
+  figcaption { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .steps, .step { flex-direction: column; flex-wrap: nowrap; }
+    .step { width: 100%; }
+    .box { width: 100%; max-width: 280px; }
+    .arrow svg { transform: rotate(90deg); margin: 14px 0; }
+  }
+</style>

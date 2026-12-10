@@ -4,7 +4,10 @@ import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 import { site } from '../site.config';
 import { groups, skills, proofPoints, experience, summary, type Group } from '../data/resume';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/posts';
 
+const latest = (await getPosts())[0];
 const firstSentence = (s: string) => (s.match(/^.*?\.(\s|$)/)?.[0] ?? s).trim();
 const years = (start: string, end: string) => {
   const y = (s: string) => (s === 'Present' ? new Date().getFullYear() : Number(s.split(' ').pop()));
@@ -41,10 +44,20 @@ const years = (start: string, end: string) => {
     </ul>
   </section>
 
+  {latest && (
+    <section class="wrap section" aria-labelledby="post-h">
+      <div class="section-head">
+        <h2 id="post-h">Latest writing</h2>
+        <a class="btn quiet sm" href="/blog/">All posts <Icon name="arrow" /></a>
+      </div>
+      <div class="latest"><PostCard post={latest} as="h3" /></div>
+    </section>
+  )}
+
   <section class="wrap section" aria-labelledby="exp-h">
     <div class="section-head">
       <h2 id="exp-h">Experience</h2>
-      <a class="label more" href="/resume/">Full resume →</a>
+      <a class="btn quiet sm" href="/resume/">Full resume <Icon name="arrow" /></a>
     </div>
     <ol class="timeline">
       {experience.map((job) => (
@@ -113,8 +126,8 @@ const years = (start: string, end: string) => {
   .proof-card strong { font-family: var(--font-mono); font-size: 22px; color: var(--gt); }
   .proof-card span:last-child { font-size: 14px; color: var(--text-2); line-height: 1.5; }
 
-  .more { text-decoration: none; }
-  .more:hover { color: var(--ink); }
+  .latest { max-width: 760px; }
+
   .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; display: grid; gap: 18px; }
   .timeline::before { content: ''; position: absolute; left: 8px; top: 10px; bottom: 10px; border-left: 1.5px dashed var(--line); }
   .job { position: relative; }

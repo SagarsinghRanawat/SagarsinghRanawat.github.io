@@ -1,31 +1,36 @@
 ---
-import { getCollection } from 'astro:content';
+// Blog list. Layout is fixed (DESIGN.md "Blog list"): one column of cards, newest first.
+// The tag filter appears only once there are 6+ posts.
 import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+import { tagGroup } from '../../lib/tags';
 
-const posts = (await getCollection('blog'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const posts = await getPosts();
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+const showFilter = posts.length >= 6 && allTags.length > 1;
 ---
 <Base title="Blog" active="blog" description="Notes on Java, event-driven systems and backend engineering.">
   <div class="wrap page">
     <p class="label">Blog</p>
     <h1>Notes on backend engineering</h1>
+    <p class="intro">Patterns and lessons from building Java and event-driven systems in production.</p>
+
+    {showFilter && (
+      <div class="filter" role="group" aria-label="Filter by tag">
+        <button class="btn sm" type="button" data-tag="" aria-pressed="true">All</button>
+        {allTags.map((t) => (
+          <button class="btn sm" type="button" data-tag={t} data-g={tagGroup(t)} aria-pressed="false">{t}</button>
+        ))}
+      </div>
+    )}
+
     {posts.length === 0 ? (
       <p class="empty">The first post is on its way.</p>
     ) : (
       <ul class="list">
         {posts.map((p) => (
-          <li class="card item">
-            <a href={`/blog/${p.id}/`}>
-              <span class="label">{fmt(p.data.date)}</span>
-              <h2>{p.data.title}</h2>
-              <p>{p.data.description}</p>
-              {p.data.tags.length > 0 && (
-                <span class="tags">{p.data.tags.map((t) => <span class="chip">{t}</span>)}</span>
-              )}
-            </a>
-          </li>
+          <li class="item" data-tags={p.data.tags.join(' ')}><PostCard post={p} /></li>
         ))}
       </ul>
     )}
@@ -35,11 +40,21 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 <style>
   .page { padding-top: 48px; }
   h1 { font-size: clamp(26px, 4vw, 36px); margin-top: 8px; }
+  .intro { margin-top: 10px; color: var(--text-2); max-width: 60ch; }
   .empty { margin-top: 20px; color: var(--muted); }
-  .list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
-  .item a { display: block; padding: 20px; text-decoration: none; }
-  .item:hover { border-color: var(--edge); }
-  h2 { font-size: 19px; margin-top: 6px; }
-  .item p { color: var(--text-2); margin-top: 6px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; max-width: 760px; }
+  .item[hidden] { display: none; }
 </style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter button');
+  const items = document.querySelectorAll<HTMLElement>('.list .item');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const tag = b.dataset.tag ?? '';
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      items.forEach((it) => (it.hidden = !!tag && !(it.dataset.tags ?? '').split(' ').includes(tag)));
+    }),
+  );
+</script>

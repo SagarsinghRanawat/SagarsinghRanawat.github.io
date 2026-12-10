@@ -1,0 +1,83 @@
+---
+title: "Example post: every building block"
+description: "A template that shows each component a post can use. It stays a draft, so it only appears in npm run dev."
+date: 2026-12-10
+tags: ["java", "spring-boot", "redis-streams", "kubernetes", "career"]
+draft: true
+---
+import Callout from '../../components/Callout.astro';
+import Flow from '../../components/Flow.astro';
+
+Copy this file to start a new post. Keep the frontmatter fields, set `draft: false` when it's ready,
+and delete whatever blocks you don't need. Everything about how the page looks comes from the site;
+the post only supplies words, code and the components below.
+
+## Section heading
+
+Body text is plain Markdown: **bold**, *italic*, [links](/resume/), `inline code`, and lists:
+
+- One idea per bullet
+- Short enough to scan
+
+### Smaller heading
+
+1. Numbered steps work too
+2. Use them for procedures
+
+## Code
+
+Add `title="..."` after the language to label the block with a file name.
+
+```java title="OrderConsumer.java"
+@Component
+public class OrderConsumer implements StreamListener<String, MapRecord<String, String, String>> {
+
+    @Override
+    public void onMessage(MapRecord<String, String, String> message) {
+        process(message.getValue());
+        redis.opsForStream().acknowledge("orders", "workers", message.getId());
+    }
+}
+```
+
+```yaml
+spring:
+  data:
+    redis:
+      host: localhost
+```
+
+## Callouts
+
+<Callout>A note adds context the reader can skip.</Callout>
+
+<Callout type="tip">A tip is a shortcut or a good default.</Callout>
+
+<Callout type="warn" title="Watch out: unacked messages">
+Messages that are never acknowledged stay in the pending list forever. Claim them with `XAUTOCLAIM`.
+</Callout>
+
+## Diagrams
+
+<Flow
+  caption="Each stage reads one stream and writes the next."
+  steps={[
+    { label: 'Producer', sub: 'Spring Boot', g: 'fw' },
+    { label: 'orders', sub: 'Redis Stream', g: 'data', edge: 'XADD' },
+    { label: 'Workers', sub: 'consumer group', g: 'fw', edge: 'XREADGROUP' },
+    { label: 'Kubernetes', sub: 'HPA scales pods', g: 'ops' },
+  ]}
+/>
+
+## Tables and quotes
+
+| Option        | Ordering | Replay |
+| ------------- | -------- | ------ |
+| Redis Streams | per key  | yes    |
+| Kafka         | per partition | yes |
+
+> A quote from someone else, kept short and attributed.
+
+---
+
+Closing paragraph. The author box and resume button are added automatically below.

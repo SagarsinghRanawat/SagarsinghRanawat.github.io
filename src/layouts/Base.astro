@@ -1,19 +1,25 @@
 ---
 import '../styles/global.css';
-import { getCollection } from 'astro:content';
+import { getPosts } from '../lib/posts';
 import { site } from '../site.config';
 import Icon from '../components/Icon.astro';
 import Email from '../components/Email.astro';
 
-interface Props { title?: string; description?: string; active?: 'home' | 'resume' | 'blog' }
-const { title, description, active } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'resume' | 'blog';
+  /** Set false on pages that already have their own primary button near the footer (posts). */
+  contactPrimary?: boolean;
+}
+const { title, description, active, contactPrimary = true } = Astro.props;
 
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.headline}`;
 const desc = description ?? `${site.name}, ${site.headline.toLowerCase()} with 10+ years building ${site.tagline}. Based in Mumbai.`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 
 // The Blog link only appears once at least one published post exists.
-const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+const posts = await getPosts();
 const showBlog = posts.length > 0;
 
 const personLd = {
@@ -84,7 +90,7 @@ const personLd = {
           <p class="foot-line">Open to senior backend roles. The fastest way to reach me is email.</p>
         </div>
         <div class="foot-links">
-          <Email class="btn primary" label="Email me"><Icon name="mail" /> Email me</Email>
+          <Email class={contactPrimary ? 'btn primary' : 'btn'} label="Email me"><Icon name="mail" /> Email me</Email>
           <a class="btn" href={site.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" /> LinkedIn</a>
           <a class="btn" href={site.github} rel="me noopener" target="_blank"><Icon name="github" /> GitHub</a>
         </div>

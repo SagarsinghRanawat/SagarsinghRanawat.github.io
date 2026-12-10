@@ -1,36 +1,99 @@
 ---
-import { getCollection, render } from 'astro:content';
+// Post page. Layout is fixed (DESIGN.md "Post page"): back link, meta label, title,
+// lead, tags, body, author footer. Posts only supply frontmatter + body.
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Tags from '../../components/Tags.astro';
+import { getPosts, readingTime, fmtDate, type Post } from '../../lib/posts';
+import { site } from '../../site.config';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // Newer / older neighbours; only shown once there are 5+ posts.
+    props: { post, newer: posts[i - 1], older: posts[i + 1], total: posts.length },
+  }));
 }
 
-const { post } = Astro.props;
+interface Props { post: Post; newer?: Post; older?: Post; total: number }
+const { post, newer, older, total } = Astro.props;
 const { Content } = await render(post);
-const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const showNav = total >= 5 && (newer || older);
 ---
-<Base title={post.data.title} description={post.data.description} active="blog">
+<Base title={post.data.title} description={post.data.description} active="blog" contactPrimary={false}>
   <article class="wrap post">
-    <a class="label back" href="/blog/">← All posts</a>
-    <h1>{post.data.title}</h1>
-    <p class="label">{date}</p>
+    <a class="btn quiet sm back" href="/blog/">← All posts</a>
+
+    <header class="post-head">
+      <p class="label">
+        <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>{" · "}{readingTime(post.body)}{post.data.draft && ' · draft'}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+      <Tags tags={post.data.tags} />
+    </header>
+
     <div class="prose"><Content /></div>
+
+    {showNav && (
+      <nav class="pager" aria-label="More posts">
+        {older ? <a class="card" href={`/blog/${older.id}/`}><span class="label">← Older</span>{older.data.title}</a> : <span />}
+        {newer && <a class="card next" href={`/blog/${newer.id}/`}><span class="label">Newer →</span>{newer.data.title}</a>}
+      </nav>
+    )}
+
+    <aside class="card author">
+      <div>
+        <p class="label">About the author</p>
+        <p class="who"><strong>{site.name}</strong>, {site.headline.toLowerCase()} with 10+ years in {site.tagline}.</p>
+        <p class="avail">{site.availability}</p>
+      </div>
+      <a class="btn primary" href="/resume/">View resume <Icon name="arrow" /></a>
+    </aside>
   </article>
 </Base>
 
 <style>
-  .post { max-width: 760px; padding-top: 40px; }
-  .back { text-decoration: none; }
-  h1 { font-size: clamp(26px, 4.5vw, 38px); margin: 14px 0 8px; }
-  .prose { margin-top: 28px; font-size: 17px; line-height: 1.75; }
-  .prose :global(h2) { font-size: 22px; margin: 36px 0 12px; }
-  .prose :global(h3) { font-size: 18px; margin: 28px 0 10px; }
-  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 16px; }
-  .prose :global(code) { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 2px 5px; border-radius: 4px; }
-  .prose :global(pre) { padding: 16px; border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; font-size: 14px; }
-  .prose :global(pre code) { background: none; padding: 0; }
-  .prose :global(img), .prose :global(svg) { max-width: 100%; height: auto; }
-  .prose :global(blockquote) { margin: 0 0 16px; padding: 12px 16px; border-left: 4px solid var(--c-data-s); background: var(--c-data); color: var(--c-data-t); border-radius: 0 8px 8px 0; }
+  .post { max-width: 760px; padding-top: 32px; }
+  .back { margin-left: -2px; }
+  .post-head { margin-top: 18px; display: grid; gap: 12px; }
+  h1 { font-size: clamp(26px, 4.5vw, 38px); }
+  .lead { font-size: 19px; line-height: 1.55; color: var(--text-2); }
+  .prose { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
+  .pager a { display: grid; gap: 4px; padding: 14px 16px; text-decoration: none; font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+  .pager a:hover { border-color: var(--ink); }
+  .pager .next { text-align: right; }
+
+  .author { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 40px; padding: 20px; }
+  .who { margin-top: 6px; color: var(--text-2); }
+  .avail { margin-top: 2px; font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 560px) { .pager { grid-template-columns: 1fr; } .pager .next { text-align: left; } }
 </style>
+
+<script>
+  // Copy button on every code block.
+  const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const copyIcon = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
+  const doneIcon = svg('<path d="m5 12 5 5 9-10"/>');
+  document.querySelectorAll<HTMLElement>('.prose figure.code').forEach((fig) => {
+    const pre = fig.querySelector('pre');
+    if (!pre || !navigator.clipboard) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn icon sm copy';
+    btn.setAttribute('aria-label', 'Copy code');
+    btn.title = 'Copy code';
+    btn.innerHTML = copyIcon;
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(pre.innerText);
+      btn.innerHTML = doneIcon;
+      setTimeout(() => (btn.innerHTML = copyIcon), 1500);
+    });
+    fig.append(btn);
+  });
+</script>

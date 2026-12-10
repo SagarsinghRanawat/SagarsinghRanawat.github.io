@@ -136,13 +136,76 @@ a:hover { text-decoration-color: currentColor; }
   cursor: pointer;
 }
 .btn:hover { border-color: var(--ink); }
+.btn:focus-visible { border-radius: 999px; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* Variants. See DESIGN.md "Buttons" before adding a new one. */
 .btn.primary { background: var(--c-fw); border-color: var(--c-fw-s); color: var(--c-fw-t); }
 .btn.primary:hover { background: color-mix(in srgb, var(--c-fw) 82%, var(--c-fw-s)); border-color: var(--c-fw-t); }
-.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.quiet {
+  background: transparent; border-color: transparent; padding: 4px 2px;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px;
+}
+.btn.quiet:hover { border-color: transparent; text-decoration-color: currentColor; }
+.btn[data-g] { background: var(--g); border-color: var(--gs); color: var(--gt); }
+.btn[data-g]:hover { border-color: var(--gt); }
+
+/* Sizes: medium (default, page actions) and small (inside cards, lists, code). */
+.btn.sm { font-size: 12.5px; padding: 7px 12px; gap: 6px; }
+.btn.sm svg { width: 14px; height: 14px; }
+.btn.quiet.sm { padding: 2px; }
+.btn.icon { padding: 0; width: 42px; height: 42px; justify-content: center; }
+.btn.icon.sm { width: 30px; height: 30px; }
+
+/* Toggle (filters, tabs): selected = filled, in its group colour or green. */
+.btn[aria-pressed='false'] { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.btn[aria-pressed='true'] { background: var(--g, var(--c-fw)); border-color: var(--gs, var(--c-fw-s)); color: var(--gt, var(--c-fw-t)); }
+
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; border-color: var(--line); }
 
 .section { padding: 40px 0; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .section-head h2 { font-size: 20px; }
+
+/* ---------- Long-form text (blog posts) ---------- */
+.prose { font-size: 17px; line-height: 1.75; color: var(--text-2); }
+.prose h2, .prose h3 { color: var(--ink); scroll-margin-top: 80px; }
+.prose h2 { font-size: 22px; margin: 40px 0 12px; }
+.prose h3 { font-size: 18px; margin: 30px 0 10px; }
+.prose p, .prose ul, .prose ol { margin: 0 0 18px; }
+.prose li + li { margin-top: 4px; }
+.prose strong { color: var(--ink); }
+.prose a { color: var(--ink); text-decoration-color: var(--c-fw-s); text-decoration-thickness: 2px; }
+.prose a:hover { text-decoration-color: currentColor; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+.prose img { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.prose figure { margin: 8px 0 24px; }
+.prose figure > figcaption { margin-top: 10px; text-align: center; font-size: 14px; color: var(--muted); }
+.prose blockquote { margin: 0 0 18px; padding: 2px 0 2px 18px; border-left: 3px solid var(--line); color: var(--muted); font-style: italic; }
+.prose :not(pre) > code {
+  font-family: var(--font-mono); font-size: 0.88em; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 6px;
+}
+.prose table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 15px; }
+.prose th, .prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.prose th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* Code blocks: figure.code > figcaption (file name / language) + pre (Shiki). */
+.prose figure.code { position: relative; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.prose figure.code > figcaption {
+  margin: 0; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted); background: var(--surface);
+}
+.prose pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.6; background-color: var(--surface-2) !important; }
+.prose pre code { font-family: var(--font-mono); }
+.prose figure.code .copy { position: absolute; top: 4px; right: 6px; }
+.prose figure.code:not(:has(figcaption)) .copy { top: 8px; right: 8px; }
+
+/* Shiki dual theme follows the site theme. */
+:root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code span { color: var(--shiki-dark) !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

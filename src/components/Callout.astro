@@ -1,0 +1,44 @@
+---
+// Callout box for posts. Neutral card; only the left edge and icon differ.
+//   <Callout type="tip">Use consumer groups so each message is handled once.</Callout>
+// type: note (default, grey) · tip (green) · warn (dark ink, "Watch out")
+// Optional title replaces the default label.
+import Icon from './Icon.astro';
+
+interface Props { type?: 'note' | 'tip' | 'warn'; title?: string }
+const { type = 'note', title } = Astro.props;
+const meta = {
+  note: { label: 'Note', icon: 'info' },
+  tip: { label: 'Tip', icon: 'bulb' },
+  warn: { label: 'Watch out', icon: 'alert' },
+} as const;
+const { label, icon } = meta[type];
+---
+<aside class={`callout ${type}`} role="note">
+  <p class="head"><Icon name={icon} /><span>{title ?? label}</span></p>
+  <div class="body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--edge-c);
+    border-radius: 4px 12px 12px 4px;
+    font-size: 16px;
+  }
+  .note { --edge-c: var(--muted); }
+  .tip { --edge-c: var(--c-fw-s); }
+  .warn { --edge-c: var(--ink); }
+  .head {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 6px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+  }
+  .tip .head { color: var(--c-fw-t); }
+  .head :global(svg) { width: 16px; height: 16px; }
+  .body { color: var(--text-2); }
+  .body :global(> :last-child) { margin-bottom: 0; }
+</style>

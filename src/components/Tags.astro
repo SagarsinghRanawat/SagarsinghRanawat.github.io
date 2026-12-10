@@ -1,0 +1,17 @@
+---
+// A post's tags as chips, coloured by skill group (see src/lib/tags.ts).
+import { tagGroup } from '../lib/tags';
+
+interface Props { tags: string[] }
+const { tags } = Astro.props;
+---
+{tags.length > 0 && (
+  <ul class="tags" aria-label="Tags">
+    {tags.map((t) => <li class="chip" data-g={tagGroup(t)}>{t}</li>)}
+  </ul>
+)}
+
+<style>
+  .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 5px 10px; }
+</style>
