@@ -1,0 +1,115 @@
+---
+title: "A paper trail for my coding agents, and what it did to my token bill"
+description: "My multi-agent builds were a black box. Making the orchestrator write the plans fixed that. Here's what it saved in tokens, what it cost, and what I'll try next."
+date: 2026-12-10
+tags: ["claude-code", "ai-agents", "typescript", "testing"]
+draft: false
+---
+import Callout from '../../components/Callout.astro';
+import Flow from '../../components/Flow.astro';
+
+I'm building a web crawler on the side. You record a workflow once in the browser, and the crawler repeats it by
+itself. Most of the code is written by Claude Code agents, and I review what they do.
+
+## Falling into the ditch
+
+I started with [Matt Pocock's skills](https://github.com/mattpocock/skills). They got me from an idea to a spec, from
+the spec to tickets, and from tickets to merged code faster than I expected. Two of them, `/grill-me` and `/ask-matt`,
+still shape how I think: this post started as a grilling session.
+
+Then I ran a 15-ticket spec through `/implement-spec`. It works like this. Each ticket says which tickets block it,
+so the skill draws a task graph: tickets with nothing blocking them run in parallel, and the rest wait their turn. The
+orchestrator spawns one subagent per ready ticket and hands it the ticket number.
+
+The interesting part is how context moved between the agents: it mostly didn't. Each subagent started cold. It read
+the ticket and the spec, explored the code from scratch, made its own design decisions and built the feature. Then a
+second fresh subagent merged its branch. The orchestrator only heard "done". The only thing the agents shared was the
+code on the branch. The reasoning stayed inside each agent and vanished with it.
+
+<Flow
+  caption="Before: the orchestrator hands out ticket numbers, and each agent rebuilds the context on its own."
+  steps={[
+    { label: 'Task graph', sub: 'from the blockers' },
+    { label: 'Subagent per ticket', sub: 'reads ticket, spec, code', edge: 'ticket no.' },
+    { label: 'Merger subagent', sub: 'starts cold too', edge: 'branch' },
+    { label: 'Integration branch', sub: 'what I saw' },
+  ]}
+/>
+
+At the end I got a branch that passed its checks, and I couldn't tell you *why* any of it looked the way it did. The
+feature was a black box to me. That is the ditch every multi-agent system falls into: the context is split across
+agents nobody can see, and the person who owns the code only sees the result.
+
+## Giving it a paper trail
+
+So I rewrote the skill. The task graph and the parallel subagents stayed. What changed is where the context lives.
+
+Now the orchestrator (Opus) reads the spec and the code once, and posts a **Plan** on each ticket: numbered,
+test-first steps, naming the files and the exact commands. The subagent (Sonnet) gets only the link to that Plan. It
+follows the Plan, and if the Plan doesn't fit the code, it stops and says so instead of guessing. It posts a
+**Report** on the ticket: the commit, and each command, pass or fail. The orchestrator reads the diff, merges it
+itself and posts a **Close**. When something is wrong, it posts a **Fix round** to the same subagent.
+
+<Flow
+  caption="After: the context stays with the orchestrator, and every hand-off is a comment on the ticket."
+  steps={[
+    { label: 'Task graph', sub: 'from the blockers' },
+    { label: 'Orchestrator', sub: 'reads code, posts the Plan' },
+    { label: 'Subagent', sub: 'follows it, posts the Report', edge: 'Plan link' },
+    { label: 'Orchestrator', sub: 'reviews, merges, posts the Close', edge: 'diff' },
+  ]}
+/>
+
+The second spec, a rewrite of every package to our [coding standards](https://github.com/SagarsinghRanawat/record-and-crawl/issues/20),
+ran this way. For the first time I could open any ticket and follow how it was built, like
+[this Plan](https://github.com/SagarsinghRanawat/record-and-crawl/issues/27#issuecomment-7586687543).
+
+## So was it cheaper?
+
+My first instinct was to compare the two runs by their totals. Then I asked the obvious question: is that like for
+like? The first spec had 15 small feature tickets. The second had 7 large refactor tickets. So I split both runs by
+ticket and by role, using the tokens each agent re-read from the cache.
+
+| Per ticket                     | Old workflow | New workflow |
+| ------------------------------ | ------------ | ------------ |
+| Whole run                      | 6.4M         | 5.8M         |
+| Implementer (Sonnet)           | 2.7M         | 2.1M         |
+| Orchestrator                   | 1.5M         | 3.1M         |
+| Merger agents (whole run)      | 3.4M         | none         |
+
+About **10% cheaper per ticket**, not a revolution. The implementers got cheaper, because they no longer explore. The
+merger agents disappeared. But the orchestrator's cost per ticket **doubled**. The thinking didn't vanish: it moved to
+the one agent I can see.
+
+Honestly, I'm fine with that trade. I wasn't paying for tokens I could audit before. Now I am.
+
+<Callout type="warn" title="Watch out: one run each">
+These are two runs on different kinds of work, measured from session logs. It's an honest data point, not a
+benchmark. Part 2 runs the same spec through both workflows.
+</Callout>
+
+## What's still broken
+
+Every Plan, Report and Close was posted with my GitHub login. On a public repo, agent output reads as if I wrote it.
+
+And the comments are long. A Plan can run past 60 lines. Reviewing them is a job in itself, and every later agent
+re-reads them too.
+
+## What I'll try next
+
+1. **Roles with names.** I should have done this from the start. The orchestrator, implementers and reviewers each
+   post under their own role name, so the trail shows who decided what, not just "me".
+2. **A skill for compact comments.** Precise text that keeps every fact and drops the padding. Shorter comments cost
+   less every time an agent re-reads them. The limit is that a Plan must still be complete enough that the
+   implementer never needs to explore, or the exploring cost comes back.
+3. **Plan from the dependencies only.** Tickets already declare what blocks them. When ticket 3 depends on ticket 1,
+   the orchestrator only needs the spec and ticket 1's Close to plan ticket 3, not the whole history. That attacks the
+   orchestrator's doubled cost directly. Blocking links don't capture every coupling, though: two tickets running in
+   parallel still clashed in one config file every time.
+
+Part 2 tries these three ideas on the same spec, A against B, with the cost in money, not just tokens.
+
+---
+
+**Over to you:** how do you measure what your agents cost? Has anyone compared per ticket instead of per run? I'd
+like to know what your numbers look like.

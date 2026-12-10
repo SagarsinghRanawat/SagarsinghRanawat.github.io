@@ -1,10 +1,11 @@
 ---
 // Post page. Layout is fixed (DESIGN.md "Post page"): back link, meta label, title,
-// lead, tags, body, author footer. Posts only supply frontmatter + body.
+// lead, tags, body, comments (DESIGN.md "Comments"), author footer. Posts only supply frontmatter + body.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import Tags from '../../components/Tags.astro';
+import Comments from '../../components/Comments.astro';
 import { getPosts, readingTime, fmtDate, type Post } from '../../lib/posts';
 import { site } from '../../site.config';
 
@@ -43,6 +44,8 @@ const showNav = total >= 5 && (newer || older);
         {newer && <a class="card next" href={`/blog/${newer.id}/`}><span class="label">Newer →</span>{newer.data.title}</a>}
       </nav>
     )}
+
+    <Comments />
 
     <aside class="card author">
       <div>

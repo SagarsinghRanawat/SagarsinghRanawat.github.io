@@ -1,0 +1,55 @@
+---
+// Comments under a post, from giscus (GitHub Discussions in this repo, one discussion per post path).
+// Renders nothing until site.giscus.categoryId is set. The iframe can't read the site's tokens, so its
+// colours come from public/giscus/{light,dark}.css, and it follows the site's dark-mode toggle.
+import { site } from '../site.config';
+
+const { repo, repoId, category, categoryId } = site.giscus;
+const themeUrl = (mode: 'light' | 'dark') => `${site.url}/giscus/${mode}.css`;
+---
+{categoryId && (
+  <section class="comments" aria-labelledby="comments-title">
+    <p class="label" id="comments-title">Comments</p>
+    <p class="hint">Sign in with GitHub to comment or react.</p>
+    <div class="giscus"></div>
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-mapping="pathname"
+      data-strict="1"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme-light={themeUrl('light')}
+      data-theme-dark={themeUrl('dark')}
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async
+    ></script>
+    <script is:inline>
+      (() => {
+        // giscus reads one theme at load and on postMessage; pick it from the site's toggle.
+        const script = document.currentScript.previousElementSibling;
+        const root = document.documentElement;
+        const mode = () => root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        const themeFor = (m) => (m === 'dark' ? script.dataset.themeDark : script.dataset.themeLight);
+        script.dataset.theme = themeFor(mode());
+        const send = () => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: themeFor(mode()) } } }, 'https://giscus.app');
+        };
+        new MutationObserver(send).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      })();
+    </script>
+  </section>
+)}
+
+<style>
+  .comments { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .hint { margin: 6px 0 16px; font-size: 14px; color: var(--muted); }
+</style>

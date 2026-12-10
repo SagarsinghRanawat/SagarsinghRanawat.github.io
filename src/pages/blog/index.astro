@@ -10,11 +10,11 @@ const posts = await getPosts();
 const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 const showFilter = posts.length >= 6 && allTags.length > 1;
 ---
-<Base title="Blog" active="blog" description="Notes on Java, event-driven systems and backend engineering.">
+<Base title="Blog" active="blog" description="Notes on what I build and what I learn along the way.">
   <div class="wrap page">
     <p class="label">Blog</p>
-    <h1>Notes on backend engineering</h1>
-    <p class="intro">Patterns and lessons from building Java and event-driven systems in production.</p>
+    <h1>Writing</h1>
+    <p class="intro">Notes on what I build and what I learn along the way.</p>
 
     {showFilter && (
       <div class="filter" role="group" aria-label="Filter by tag">

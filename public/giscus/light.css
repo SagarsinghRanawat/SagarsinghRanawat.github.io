@@ -1,0 +1,37 @@
+/*
+ * giscus comment theme, light. giscus draws comments in an iframe that can't read the site's CSS
+ * variables, so these values copy the light tokens in src/styles/global.css. Keep them in sync
+ * (DESIGN.md "Comments").
+ */
+@import url('https://giscus.app/themes/light.css');
+
+main {
+  --color-canvas-default: #fbf8f1;        /* --surface */
+  --color-canvas-overlay: #fbf8f1;        /* --surface */
+  --color-canvas-subtle: #f6f1e7;         /* --surface-2 */
+  --color-canvas-inset: #f6f1e7;          /* --surface-2 */
+  --color-fg-default: #24211c;            /* --ink */
+  --color-fg-muted: #6d665a;              /* --muted */
+  --color-fg-subtle: #6d665a;             /* --muted */
+  --color-border-default: #d8cfbf;        /* --line */
+  --color-border-muted: #d8cfbf;          /* --line */
+  --color-neutral-muted: rgba(216, 207, 191, 0.4);
+  --color-accent-fg: #3d5a22;             /* --c-fw-t: links */
+  --color-accent-emphasis: #3d5a22;
+  --color-btn-bg: #fbf8f1;
+  --color-btn-border: #d8cfbf;
+  --color-btn-hover-bg: #f6f1e7;
+  --color-btn-hover-border: #24211c;
+  --color-btn-primary-bg: #dcebc8;        /* --c-fw: the action colour */
+  --color-btn-primary-border: #93b86d;    /* --c-fw-s */
+  --color-btn-primary-text: #3d5a22;      /* --c-fw-t */
+  --color-btn-primary-hover-bg: #dcebc8;
+  --color-btn-primary-hover-border: #3d5a22;
+  --color-btn-primary-disabled-bg: #dcebc8;
+  --color-btn-primary-disabled-text: #6d665a;
+  --color-primer-shadow-inset: none;
+  --color-shadow-small: none;
+  --color-shadow-medium: none;
+}
+main .gsc-comment-box, main .gsc-comment > div, main .rounded-md { border-radius: 12px; }
+main .btn, main .gsc-reactions-button, main .gsc-social-reaction-summary-item { border-radius: 999px; }

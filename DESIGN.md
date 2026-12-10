@@ -161,7 +161,7 @@ Live reference: `design-samples/buttons.html` (local only, not deployed).
 
 ### Writing a post
 
-1. Copy `src/content/blog/example-post.mdx` to `src/content/blog/<url-slug>.mdx`.
+1. Copy the template `src/content/blog/_example-post.mdx` (the leading `_` keeps it off the site) to `src/content/blog/<url-slug>.mdx`.
 2. Fill in the frontmatter:
    ```yaml
    title: "Reliable multi-step pipelines with Redis Streams"
@@ -191,8 +191,20 @@ The Blog menu tab appears automatically once one post is published.
 5. Tag chips
 6. Body in the reading column
 7. Older / Newer links (only once there are 5+ posts)
-8. "About the author" card with **View resume** (the one primary button), then the site footer with
+8. Comments (only once `site.giscus.categoryId` is set)
+9. "About the author" card with **View resume** (the one primary button), then the site footer with
    Email / LinkedIn / GitHub as secondary buttons.
+
+### Comments
+
+Comments come from [giscus](https://giscus.app): each post gets one GitHub Discussion in this repo, matched by
+its path, in the **Announcements** category (only you and giscus can start threads there). Readers sign in with GitHub to comment or react. Settings live in
+`site.giscus` in `src/site.config.ts`; an empty `categoryId` hides the section.
+
+- giscus draws inside an iframe that can't read the site's tokens, so its colours are copied into
+  `public/giscus/light.css` and `public/giscus/dark.css`. Change a token in `global.css`, change it there too.
+- Its Comment button uses the green action colour; it's the only primary button inside the comments box.
+- It follows the site's light/dark toggle, and loads only when a reader scrolls to it.
 
 ### Tags
 
